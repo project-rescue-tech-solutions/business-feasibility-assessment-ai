@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Business Feasibility Assessment | Project Rescue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --charcoal:#232323;
+    --charcoal-2:#2f2f2f;
+    --paper:#f6f5f2;
+    --paper-2:#eceae4;
+    --ink:#1c1c1c;
+    --muted:#6b6b6b;
+    --rescue-orange:#e0451b;
+    --steel:#8fa4b3;
+    --steel-dark:#5c7383;
+    --rag-green:#3f7350;
+    --rag-amber:#c98a1f;
+    --rag-red:#b23a2e;
+    --line:#d8d5cd;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.5;}
+  .wrap{max-width:780px;margin:0 auto;padding:0 0 80px;}
+
+  header{background:var(--charcoal);padding:36px 28px 30px;position:relative;overflow:hidden;}
+  header::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg, transparent 0%, transparent 97%, var(--rescue-orange) 97%, var(--rescue-orange) 100%);opacity:.9;}
+  .brand{font-family:'Archivo Black',sans-serif;color:var(--rescue-orange);font-size:15px;letter-spacing:2px;margin:0 0 4px;position:relative;}
+  .brand span{color:#c9c9c9;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:4px;font-size:12px;margin-left:8px;}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;color:#f6f5f2;font-size:30px;letter-spacing:.5px;margin:6px 0 4px;position:relative;}
+  .subtitle{font-family:'Barlow Condensed',sans-serif;color:var(--rescue-orange);font-size:15px;font-weight:600;margin:0 0 10px;position:relative;}
+  header p.desc{color:#b9b9b9;max-width:60ch;font-size:14.5px;margin:0;position:relative;}
+
+  .status-panel{position:sticky;top:0;z-index:20;background:var(--charcoal-2);border-bottom:2px solid var(--rescue-orange);padding:14px 28px;display:flex;align-items:center;gap:18px;font-family:'Barlow Condensed',sans-serif;flex-wrap:wrap;}
+  .rag-dot{width:16px;height:16px;border-radius:50%;background:#4a4a4a;flex-shrink:0;transition:background .4s ease;box-shadow:0 0 0 4px rgba(255,255,255,.05);}
+  .status-text{color:#e8e8e8;font-size:15px;font-weight:600;letter-spacing:.3px;white-space:nowrap;}
+  .status-text .label{color:var(--rescue-orange);font-weight:700;}
+  .status-track{flex:1;height:6px;background:#484848;border-radius:3px;overflow:hidden;min-width:60px;}
+  .status-fill{height:100%;width:0%;background:#4a4a4a;transition:width .4s ease, background .4s ease;}
+  .status-score{font-family:'JetBrains Mono',monospace;color:#f6f5f2;font-weight:700;font-size:14px;min-width:56px;text-align:right;white-space:nowrap;}
+
+  .prose-block{margin:24px 28px;padding:20px 22px;background:var(--paper-2);border-left:4px solid var(--steel-dark);font-size:14.5px;color:#3a3a3a;}
+  .prose-block strong{color:var(--ink);}
+
+  .patterns-block{margin:0 28px 22px;border:1px solid var(--line);background:#fff;}
+  .patterns-head{background:var(--charcoal);color:#f6f5f2;padding:14px 18px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;}
+  .patterns-sub{font-size:12.5px;color:#c9c9c9;font-family:'Inter',sans-serif;margin-top:4px;}
+  .patterns-grid{display:grid;grid-template-columns:1fr;gap:0;}
+  .pattern-item{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px;cursor:pointer;}
+  .pattern-item:last-child{border-bottom:none;}
+  .pattern-item:hover{background:var(--paper);}
+  .pattern-item input[type="checkbox"]{width:19px;height:19px;margin-top:2px;flex-shrink:0;accent-color:var(--rescue-orange);cursor:pointer;}
+  .pattern-item label{font-size:14px;color:#2b2b2b;cursor:pointer;}
+  .pattern-item .pname{font-weight:700;}
+  .pattern-item .puse{color:var(--steel-dark);font-size:12.5px;display:block;margin-top:2px;}
+
+  .section{margin:32px 28px 0;}
+  .section-heading{font-family:'Barlow Condensed',sans-serif;font-size:23px;font-weight:700;color:var(--ink);border-bottom:2px solid var(--charcoal);padding-bottom:8px;margin-bottom:4px;}
+  .section-question{font-size:14px;color:var(--steel-dark);font-style:italic;margin-bottom:16px;}
+
+  .subblock{margin:0 0 22px;border:1px solid var(--line);background:#fff;}
+  .subblock-head{background:var(--charcoal);color:#f6f5f2;padding:13px 18px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:600;}
+  .subblock-head.redflag{background:var(--charcoal-2);}
+  .subblock-hint{font-size:12px;color:#c9c9c9;font-family:'Inter',sans-serif;margin-top:3px;}
+
+  .item{padding:13px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px;cursor:pointer;}
+  .item:last-of-type{border-bottom:none;}
+  .item:hover{background:var(--paper);}
+  .item input[type="checkbox"]{width:19px;height:19px;margin-top:1px;flex-shrink:0;cursor:pointer;}
+  .item.checklist input[type="checkbox"]{accent-color:var(--rag-green);}
+  .item.redflag input[type="checkbox"]{accent-color:var(--rag-red);}
+  .item label{font-size:14px;color:#2b2b2b;cursor:pointer;}
+
+  .subblock-footer{padding:10px 20px;background:var(--paper);font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink);border-top:1px dashed var(--line);display:flex;justify-content:space-between;}
+
+  .section-status{margin:0 0 22px;padding:14px 20px;border:1px solid var(--line);background:var(--paper-2);font-family:'Barlow Condensed',sans-serif;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .section-status .ss-label{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel-dark);font-weight:700;}
+  .section-status .ss-value{font-size:19px;font-weight:700;padding:4px 14px;color:#fff;}
+
+  .reveal-cta{margin:28px 28px 0;text-align:center;}
+  .reveal-btn{background:var(--rescue-orange);color:#fff;border:none;padding:14px 30px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:.4px;cursor:pointer;}
+  .reveal-btn:hover{background:#c53a15;}
+  .reveal-hint{font-size:12.5px;color:var(--muted);margin-top:10px;}
+
+  .gate-wrap{display:none;margin:28px 28px 0;border:1px solid var(--line);background:#fff;}
+  .gate-wrap.show{display:block;}
+  .gate-head{background:var(--charcoal);color:#f6f5f2;padding:20px 24px;font-family:'Barlow Condensed',sans-serif;}
+  .gate-head .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--rescue-orange);margin:0 0 6px;font-weight:700;}
+  .gate-head h2{font-size:24px;margin:0 0 6px;font-weight:700;}
+  .gate-head p{color:#c9c9c9;font-family:'Inter',sans-serif;font-size:14px;margin:0;}
+  .gate-form-shell{padding:20px 24px 24px;}
+
+  .results{margin:32px 28px 0;display:none;}
+  .results.show{display:block;}
+  .result-banner{padding:26px 24px;color:#f6f5f2;font-family:'Barlow Condensed',sans-serif;}
+  .result-banner .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8;margin:0 0 6px;}
+  .result-banner h2{font-size:30px;margin:0 0 8px;font-weight:700;}
+  .result-banner .band-score{font-family:'JetBrains Mono',monospace;font-size:14px;opacity:.9;}
+  .result-body{background:#fff;border:1px solid var(--line);border-top:none;padding:22px 24px 26px;}
+  .result-body p{font-size:14.5px;color:#2b2b2b;margin:0 0 16px;}
+  .breakdown-heading{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel-dark);font-weight:700;margin:18px 0 8px;}
+  .breakdown{display:grid;grid-template-columns:1fr auto;gap:9px 14px;font-size:13.5px;margin-bottom:8px;}
+  .breakdown .name{color:#3a3a3a;}
+  .breakdown .val{font-family:'JetBrains Mono',monospace;font-weight:700;text-align:right;}
+  .breakdown .val.pass{color:var(--rag-green);}
+  .breakdown .val.conditional{color:var(--rag-amber);}
+  .breakdown .val.notyet{color:var(--rag-red);}
+  .cta{background:var(--rescue-orange);color:#fff;text-decoration:none;display:inline-block;padding:13px 26px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:.4px;margin-top:6px;}
+  .cta:hover{background:#c53a15;}
+  .download-btn{background:none;border:1px solid var(--charcoal);color:var(--charcoal);display:inline-block;padding:12px 24px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.3px;margin-top:6px;margin-left:10px;cursor:pointer;}
+  .download-btn:hover{background:var(--charcoal);color:#f6f5f2;}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;}
+  .reset-link{display:block;margin-top:14px;font-size:12.5px;color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:none;padding:0;font-family:'Inter',sans-serif;}
+
+  .footnote{margin:32px 28px 0;font-size:11.5px;color:var(--muted);font-style:italic;}
+
+  @media (max-width:600px){
+    .status-panel{padding:12px 18px;}
+    header, .prose-block, .patterns-block, .section, .results, .gate-wrap, .reveal-cta, .footnote{margin-left:14px;margin-right:14px;}
+    header{padding:28px 18px 24px;}
+    h1{font-size:23px;}
+    .download-btn{margin-left:0;margin-top:10px;width:100%;text-align:center;}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+
+  /* MailerLite embed CSS (unmodified, scoped by #mlb2-43828466) */
+  @import url("https://assets.mlcdn.com/fonts.css?version=1784201");
+  .ml-form-embedSubmitLoad { display: inline-block; width: 20px; height: 20px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  .ml-form-embedSubmitLoad:after { content: " "; display: block; width: 11px; height: 11px; margin: 1px; border-radius: 50%; border: 4px solid #fff; border-color: #ffffff #ffffff #ffffff transparent; animation: ml-form-embedSubmitLoad 1.2s linear infinite; }
+  @keyframes ml-form-embedSubmitLoad { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  #mlb2-43828466.ml-form-embedContainer { box-sizing: border-box; display: table; margin: 0 auto; position: static; width: 100% !important; }
+  #mlb2-43828466.ml-form-embedContainer h4, #mlb2-43828466.ml-form-embedContainer p, #mlb2-43828466.ml-form-embedContainer span, #mlb2-43828466.ml-form-embedContainer button { text-transform: none !important; letter-spacing: normal !important; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper { background-color: #f63b05; border-width: 0px; border-radius: 4px; border-style: solid; box-sizing: border-box; display: inline-block !important; margin: 0; padding: 0; position: relative; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper.embedForm { max-width: 400px; width: 100%; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-align-center { text-align: center; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody { padding: 20px 20px 0 20px; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent { text-align: left; margin: 0 0 20px 0; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4 { color: #373737; font-family: 'Open Sans', Arial, Helvetica, sans-serif; font-size: 26px; font-weight: 400; margin: 0 0 10px 0; text-align: left; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p { color: #373737; font-family: 'Open Sans', Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; margin: 0 0 10px 0; text-align: left; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-block-form .ml-field-group { text-align: left!important; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody form { margin: 0; width: 100%; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-formContent { margin: 0 0 20px 0; width: 100%; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow { margin: 0 0 10px 0; width: 100%; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow.ml-last-item { margin: 0; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input { background-color: #ffffff !important; color: #333333 !important; border-color: #cccccc; border-radius: 4px !important; border-style: solid !important; border-width: 1px !important; font-family: 'Open Sans', Arial, Helvetica, sans-serif; font-size: 14px !important; height: auto; line-height: 21px !important; padding: 10px 10px !important; width: 100% !important; box-sizing: border-box !important; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit { margin: 0 0 20px 0; float: left; width: 100%; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button { background-color: #373737 !important; border: none !important; border-radius: 4px !important; box-shadow: none !important; color: #ffffff !important; cursor: pointer; font-family: 'Open Sans', Arial, Helvetica, sans-serif !important; font-size: 14px !important; font-weight: 700 !important; line-height: 21px !important; height: auto; padding: 10px !important; width: 100% !important; box-sizing: border-box !important; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button.loading { display: none; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover { background-color: #333333 !important; }
+  #mlb2-43828466.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsContent.privacy-policy p { color: #000000; font-family: 'Open Sans', Arial, Helvetica, sans-serif; font-size: 12px; line-height: 22px; margin: 0 0 10px 0; }
+  .ml-form-recaptcha { margin-bottom: 20px; }
+  @media screen and (max-width: 480px) { .ml-form-recaptcha { width: 220px!important } .g-recaptcha { transform: scale(0.78); -webkit-transform: scale(0.78); transform-origin: 0 0; -webkit-transform-origin: 0 0; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <p class="brand">PROJECT RESCUE <span>TECHNOLOGY SOLUTIONS</span></p>
+    <h1>AI Business Feasibility Assessment</h1>
+    <p class="subtitle">A Leader's Reference Guide — Phase 1: Business Understanding</p>
+    <p class="desc">Work through all three feasibility sections honestly — no partial credit. A strong pass on two sections and a weak pass on one is not a green light.</p>
+  </header>
+
+  <div class="status-panel">
+    <div class="rag-dot" id="ragDot"></div>
+    <div class="status-text">Overall: <span class="label" id="statusLabel">Not started</span></div>
+    <div class="status-track"><div class="status-fill" id="statusFill"></div></div>
+    <div class="status-score" id="statusScore">0 / 30</div>
+  </div>
+
+  <div class="prose-block">
+    <strong>Before you begin — the 7 AI Patterns.</strong> Identify which pattern your initiative uses before answering any feasibility questions. More than one may apply.
+  </div>
+
+  <div class="patterns-block">
+    <div class="patterns-head">The 7 AI Patterns
+      <div class="patterns-sub">Which pattern(s) apply to this initiative?</div>
+    </div>
+    <div class="patterns-grid" id="patternsGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Section 1 — Business Feasibility</div>
+    <div class="section-question">Is there a real problem, with real organisational commitment, and a real return?</div>
+
+    <div class="subblock">
+      <div class="subblock-head">Checklist — answer honestly. No partial credit.</div>
+      <div id="business-checklist"></div>
+      <div class="subblock-footer"><span id="business-checklist-label">0 / 10</span></div>
+    </div>
+
+    <div class="subblock">
+      <div class="subblock-head redflag">Red Flags
+        <div class="subblock-hint">Each one requires a plan before proceeding.</div>
+      </div>
+      <div id="business-redflags"></div>
+      <div class="subblock-footer"><span id="business-redflags-label">0 / 5</span></div>
+    </div>
+
+    <div class="section-status">
+      <span class="ss-label">Section Status</span>
+      <span class="ss-value" id="business-status">—</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Section 2 — Data Feasibility</div>
+    <div class="section-question">Do we have the right data, in sufficient quantity, at sufficient quality?</div>
+
+    <div class="subblock">
+      <div class="subblock-head">Checklist</div>
+      <div id="data-checklist"></div>
+      <div class="subblock-footer"><span id="data-checklist-label">0 / 10</span></div>
+    </div>
+
+    <div class="subblock">
+      <div class="subblock-head redflag">Red Flags</div>
+      <div id="data-redflags"></div>
+      <div class="subblock-footer"><span id="data-redflags-label">0 / 5</span></div>
+    </div>
+
+    <div class="section-status">
+      <span class="ss-label">Section Status</span>
+      <span class="ss-value" id="data-status">—</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Section 3 — Implementation Feasibility</div>
+    <div class="section-question">Can we actually build, deploy, and sustain this — within a realistic timeframe?</div>
+
+    <div class="subblock">
+      <div class="subblock-head">Checklist</div>
+      <div id="impl-checklist"></div>
+      <div class="subblock-footer"><span id="impl-checklist-label">0 / 10</span></div>
+    </div>
+
+    <div class="subblock">
+      <div class="subblock-head redflag">Red Flags</div>
+      <div id="impl-redflags"></div>
+      <div class="subblock-footer"><span id="impl-redflags-label">0 / 5</span></div>
+    </div>
+
+    <div class="section-status">
+      <span class="ss-label">Section Status</span>
+      <span class="ss-value" id="impl-status">—</span>
+    </div>
+  </div>
+
+  <div class="reveal-cta">
+    <button class="reveal-btn" onclick="requestReveal()">Get My Go / No-Go Decision</button>
+    <p class="reveal-hint">All three sections must pass for a clean Go — reflects everything checked above.</p>
+  </div>
+
+  <div class="gate-wrap" id="gateWrap">
+    <div class="gate-head">
+      <p class="eyebrow">Decision ready</p>
+      <h2>Your Go / No-Go decision is ready</h2>
+      <p>Enter your email to unlock your section-by-section breakdown and overall recommendation.</p>
+    </div>
+    <div class="gate-form-shell">
+      <div id="mlb2-43828466" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-43828466">
+        <div class="ml-form-align-center ">
+          <div class="ml-form-embedWrapper embedForm">
+            <div class="ml-form-embedBody ml-form-embedBodyDefault row-form">
+              <div class="ml-form-embedContent" style=" ">
+                <h4>FREE RESOURCES</h4>
+                <p>Get your AI Feasibility Go / No-Go Decision.</p>
+              </div>
+              <form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2424384/forms/193183089645586046/subscribe" data-code="" method="post" target="_blank">
+                <div class="ml-form-formContent">
+                  <div class="ml-form-fieldRow ml-last-item">
+                    <div class="ml-field-group ml-field-email ml-validate-email ml-validate-required">
+                      <input aria-label="email" aria-required="true" type="email" class="form-control" data-inputmask="" name="fields[email]" placeholder="Email" autocomplete="email">
+                    </div>
+                  </div>
+                </div>
+                <div class="ml-form-embedPermissions" style="">
+                  <div class="ml-form-embedPermissionsContent default privacy-policy">
+                    <p>You can unsubscribe anytime. For more details, review our Privacy Policy.</p>
+                  </div>
+                </div>
+                <div class="ml-form-recaptcha ml-validate-required" style="float: left;">
+                  <div class="g-recaptcha" data-sitekey="6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD"></div>
+                </div>
+                <input type="hidden" name="ml-submit" value="1">
+                <div class="ml-form-embedSubmit">
+                  <button type="submit" class="primary">Show My Decision</button>
+                  <button disabled="disabled" style="display: none;" type="button" class="loading">
+                    <div class="ml-form-embedSubmitLoad"></div>
+                    <span class="sr-only">Loading...</span>
+                  </button>
+                </div>
+                <input type="hidden" name="anticsrf" value="true">
+              </form>
+            </div>
+            <div class="ml-form-successBody row-success" style="display: none">
+              <div class="ml-form-successContent">
+                <h4>Thank you!</h4>
+                <p>You have successfully joined our subscriber list.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="result-banner" id="resultBanner">
+      <p class="eyebrow">Go / No-Go decision</p>
+      <h2 id="resultTitle"></h2>
+      <p class="band-score" id="resultBand"></p>
+    </div>
+    <div class="result-body">
+      <p id="resultText"></p>
+
+      <div class="breakdown-heading">Section Breakdown</div>
+      <div class="breakdown" id="sectionBreakdown"></div>
+
+      <div class="breakdown-heading">AI Patterns Identified</div>
+      <div class="breakdown" id="patternsBreakdown"></div>
+
+      <div class="cta-row">
+        <a class="cta" id="ctaLink" href="#" target="_blank" rel="noopener">See the Board-Ready Stabilisation Checklist →</a>
+        <button class="download-btn" onclick="downloadResultsPDF()">Download my decision (PDF)</button>
+      </div>
+      <button class="reset-link" onclick="resetTool()">Start over</button>
+    </div>
+  </div>
+
+  <p class="footnote">This assessment is aligned with the PMI Certified Professional in Managing AI (PMI-CPMAI™) Phase 1: Business Understanding methodology. Project Rescue acknowledges PMI's contribution to structured AI project governance.</p>
+
+</div>
+
+<script>
+const PATTERNS = [
+  { name: "Conversational", use: "Chatbots, virtual assistants, document summarisation, knowledge bases" },
+  { name: "Recognition", use: "Image analysis, fraud document detection, quality control, medical imaging" },
+  { name: "Pattern & Anomaly Detection", use: "Fraud detection, cybersecurity, predictive maintenance, compliance monitoring" },
+  { name: "Predictive Analytics & Decision Support", use: "Demand forecasting, churn prediction, risk scoring, sales pipeline" },
+  { name: "Hyper-Personalisation", use: "Product recommendations, adaptive learning, personalised marketing" },
+  { name: "Autonomous Systems", use: "AI agents, warehouse robotics, automated trading, self-driving logistics" },
+  { name: "Goal-Driven Systems", use: "Route optimisation, resource scheduling, supply chain efficiency" }
+];
+
+const SECTIONS = {
+  business: {
+    title: "Business Feasibility",
+    checklist: [
+      "The problem is specific enough to write a measurable success statement",
+      "The success metric has a current baseline and a target value",
+      "The executive sponsor has authority to make decisions AND remove obstacles",
+      "The business owner of the affected process is actively involved — not just informed",
+      "The people most affected by this change have been consulted",
+      "Legal, data privacy, and information security have been engaged",
+      "The organisation is willing to change how it works — not just add a tool",
+      "The ROI case accounts for full cost of ownership, not just the software licence",
+      "Budget is committed and allocated — not anticipated or conditional",
+      "AI has been confirmed as the right solution — not just the most exciting one"
+    ],
+    redflags: [
+      "The problem statement uses words like \u201cimprove,\u201d \u201cenhance,\u201d or \u201coptimise\u201d without a metric",
+      "The sponsor can fund the technology but hasn't committed to change management",
+      "No one has asked whether a simpler solution would solve the same problem",
+      "The ROI case does not include data preparation, integration, or ongoing maintenance costs",
+      "The initiative was triggered by a competitor announcement or a conference keynote"
+    ]
+  },
+  data: {
+    title: "Data Feasibility",
+    checklist: [
+      "The data measures what we actually care about — not just what we happen to collect",
+      "There is sufficient volume of data to train the system effectively",
+      "The data is accessible — no major extraction, digitisation, or legal barriers",
+      "Data completeness has been assessed — significant gaps are documented",
+      "Data accuracy has been validated — it reflects operational reality",
+      "Data consistency across systems has been reviewed",
+      "The training data represents the full range of what the system will encounter in production",
+      "Data bias risks have been identified and a mitigation plan exists",
+      "Data privacy and consent requirements are understood and addressed",
+      "Data security during training and processing has been considered"
+    ],
+    redflags: [
+      "Data quality has not been formally assessed",
+      "The team has assumed data is \u201cgood enough\u201d without checking",
+      "Data lives in legacy systems with no clear extraction pathway",
+      "Training data over-represents certain groups, time periods, or scenarios",
+      "No one has confirmed the data actually measures the thing the AI needs to predict or identify"
+    ]
+  },
+  impl: {
+    title: "Implementation Feasibility",
+    checklist: [
+      "Required technical skills have been identified — data engineering, data science, integration, domain expertise",
+      "Skill gaps have been documented with a plan to close them — hire, train, or partner",
+      "Change management and training capability is in scope and budgeted",
+      "The deployment environment has been assessed — latency, integration, mobile/edge, regulatory constraints",
+      "The system can be delivered in a timeframe that still makes the business case valid",
+      "A POC has been scoped to validate technical capability before pilot investment",
+      "A Pilot (MVP) has been scoped using real data, real users, and real environment",
+      "Ongoing monitoring, maintenance, and model retraining costs are in the business case",
+      "A human override mechanism is defined — especially for autonomous or goal-driven patterns",
+      "Security has been addressed at design stage — access controls, audit trails, adversarial risk"
+    ],
+    redflags: [
+      "All skills are assumed to exist internally without validation",
+      "Deployment environment has not been assessed",
+      "The team is planning one large release rather than incremental value delivery",
+      "Security and governance are planned as a post-build activity",
+      "No one owns ongoing monitoring and maintenance post-deployment"
+    ]
+  }
+};
+
+const patternChecked = {};
+const checklistChecked = {}; // "sectionKey-idx" -> bool
+const redflagChecked = {};   // "sectionKey-idx" -> bool
+
+// Render patterns
+const patternsGrid = document.getElementById('patternsGrid');
+PATTERNS.forEach((p, i) => {
+  const row = document.createElement('div');
+  row.className = 'pattern-item';
+  row.innerHTML = `
+    <input type="checkbox" id="chk-pattern-${i}" data-key="${i}">
+    <label for="chk-pattern-${i}"><span class="pname">${i+1}. ${p.name}</span><span class="puse">${p.use}</span></label>
+  `;
+  patternsGrid.appendChild(row);
+});
+patternsGrid.addEventListener('change', (e) => {
+  const box = e.target.closest('input[type="checkbox"]');
+  if (!box) return;
+  patternChecked[box.dataset.key] = box.checked;
+});
+
+// Render each section's checklist + red flags
+Object.keys(SECTIONS).forEach(key => {
+  const section = SECTIONS[key];
+
+  const checklistEl = document.getElementById(`${key}-checklist`);
+  section.checklist.forEach((text, i) => {
+    const row = document.createElement('div');
+    row.className = 'item checklist';
+    row.innerHTML = `
+      <input type="checkbox" id="chk-${key}-cl-${i}" data-section="${key}" data-type="checklist" data-idx="${i}">
+      <label for="chk-${key}-cl-${i}">${text}</label>
+    `;
+    checklistEl.appendChild(row);
+  });
+
+  const redflagsEl = document.getElementById(`${key}-redflags`);
+  section.redflags.forEach((text, i) => {
+    const row = document.createElement('div');
+    row.className = 'item redflag';
+    row.innerHTML = `
+      <input type="checkbox" id="chk-${key}-rf-${i}" data-section="${key}" data-type="redflags" data-idx="${i}">
+      <label for="chk-${key}-rf-${i}">${text}</label>
+    `;
+    redflagsEl.appendChild(row);
+  });
+});
+
+document.querySelectorAll('.subblock').forEach(block => {
+  block.addEventListener('change', (e) => {
+    const box = e.target.closest('input[type="checkbox"]');
+    if (!box || !box.dataset.section) return;
+    const store = box.dataset.type === 'checklist' ? checklistChecked : redflagChecked;
+    store[`${box.dataset.section}-${box.dataset.idx}`] = box.checked;
+    update();
+  });
+});
+
+const TOTAL_CHECKLIST = Object.values(SECTIONS).reduce((s,sec) => s + sec.checklist.length, 0);
+const TOTAL_REDFLAGS = Object.values(SECTIONS).reduce((s,sec) => s + sec.redflags.length, 0);
+
+function sectionCounts(key) {
+  const section = SECTIONS[key];
+  const clDone = section.checklist.filter((_, i) => checklistChecked[`${key}-${i}`]).length;
+  const rfDone = section.redflags.filter((_, i) => redflagChecked[`${key}-${i}`]).length;
+  return { clDone, clTotal: section.checklist.length, rfDone, rfTotal: section.redflags.length };
+}
+
+function sectionStatus(key) {
+  const { clDone, clTotal, rfDone } = sectionCounts(key);
+  if (clDone >= clTotal - 1 && rfDone === 0 && clDone === clTotal) return 'Pass';
+  if (clDone >= clTotal * 0.7 && rfDone <= 2) return 'Conditional';
+  return 'Not Yet';
+}
+
+function statusColor(status) {
+  if (status === 'Pass') return 'var(--rag-green)';
+  if (status === 'Conditional') return 'var(--rag-amber)';
+  return 'var(--rag-red)';
+}
+
+function update() {
+  const totalClDone = Object.values(checklistChecked).filter(Boolean).length;
+
+  Object.keys(SECTIONS).forEach(key => {
+    const { clDone, clTotal, rfDone, rfTotal } = sectionCounts(key);
+    document.getElementById(`${key}-checklist-label`).textContent = `${clDone} / ${clTotal}`;
+    document.getElementById(`${key}-redflags-label`).textContent = `${rfDone} / ${rfTotal}`;
+
+    const status = sectionStatus(key);
+    const statusEl = document.getElementById(`${key}-status`);
+    statusEl.textContent = status;
+    statusEl.style.background = getComputedStyleColor(statusColor(status));
+  });
+
+  const dot = document.getElementById('ragDot');
+  const fill = document.getElementById('statusFill');
+  const label = document.getElementById('statusLabel');
+  const scoreEl = document.getElementById('statusScore');
+
+  const pct = (totalClDone / TOTAL_CHECKLIST) * 100;
+  fill.style.width = pct + '%';
+  scoreEl.textContent = `${totalClDone} / ${TOTAL_CHECKLIST}`;
+
+  const statuses = Object.keys(SECTIONS).map(sectionStatus);
+  let overall;
+  if (totalClDone === 0) {
+    overall = 'Not started';
+  } else if (statuses.every(s => s === 'Pass')) {
+    overall = 'Go';
+  } else if (statuses.some(s => s === 'Not Yet')) {
+    overall = 'Not Yet';
+  } else {
+    overall = 'Conditional Go';
+  }
+  label.textContent = overall;
+
+  const color = overall === 'Go' ? 'var(--rag-green)' : overall === 'Not started' ? '#4a4a4a' : overall === 'Conditional Go' ? 'var(--rag-amber)' : 'var(--rag-red)';
+  dot.style.background = getComputedStyleColor(color);
+  fill.style.background = getComputedStyleColor(color);
+}
+
+function getComputedStyleColor(varRef) {
+  const tmp = document.createElement('div');
+  tmp.style.color = varRef;
+  document.body.appendChild(tmp);
+  const c = getComputedStyle(tmp).color;
+  document.body.removeChild(tmp);
+  return c;
+}
+
+let unlocked = false;
+let lastResult = null;
+
+function requestReveal() {
+  computeResult();
+  if (unlocked) {
+    showResults();
+  } else {
+    const gate = document.getElementById('gateWrap');
+    gate.classList.add('show');
+    gate.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function computeResult() {
+  const sectionResults = Object.keys(SECTIONS).map(key => {
+    const { clDone, clTotal, rfDone, rfTotal } = sectionCounts(key);
+    return { key, title: SECTIONS[key].title, clDone, clTotal, rfDone, rfTotal, status: sectionStatus(key) };
+  });
+
+  const patternsIdentified = PATTERNS.filter((_, i) => patternChecked[i]).map(p => p.name);
+
+  const statuses = sectionResults.map(s => s.status);
+  let decision, decisionColor, decisionText;
+  if (statuses.every(s => s === 'Pass')) {
+    decision = 'Go';
+    decisionColor = 'var(--rag-green)';
+    decisionText = 'All three sections pass. Conditions for success are in place to proceed with confidence.';
+  } else if (statuses.some(s => s === 'Not Yet')) {
+    decision = 'Not Yet';
+    decisionColor = 'var(--rag-red)';
+    decisionText = 'At least one section is not yet ready. Return to feasibility assessment once the gaps below have been addressed — a strong pass on two sections does not offset a weak one.';
+  } else {
+    decision = 'Conditional Go';
+    decisionColor = 'var(--rag-amber)';
+    decisionText = 'No section is an outright block, but at least one remains conditional. Proceed to POC only, with the conditions below addressed first.';
+  }
+
+  lastResult = { sectionResults, patternsIdentified, decision, decisionColor, decisionText };
+}
+
+function showResults() {
+  const results = document.getElementById('results');
+  const banner = document.getElementById('resultBanner');
+  const title = document.getElementById('resultTitle');
+  const bandText = document.getElementById('resultBand');
+  const text = document.getElementById('resultText');
+  const sectionBreakdown = document.getElementById('sectionBreakdown');
+  const patternsBreakdown = document.getElementById('patternsBreakdown');
+
+  banner.style.background = getComputedStyleColor(lastResult.decisionColor);
+  title.textContent = lastResult.decision;
+  const passCount = lastResult.sectionResults.filter(s => s.status === 'Pass').length;
+  bandText.textContent = `${passCount} of 3 sections pass`;
+  text.textContent = lastResult.decisionText;
+
+  sectionBreakdown.innerHTML = '';
+  lastResult.sectionResults.forEach(s => {
+    const nameEl = document.createElement('div');
+    nameEl.className = 'name';
+    nameEl.textContent = `${s.title} — Checklist ${s.clDone}/${s.clTotal}, Red Flags ${s.rfDone}/${s.rfTotal}`;
+    const valEl = document.createElement('div');
+    valEl.className = 'val ' + (s.status === 'Pass' ? 'pass' : s.status === 'Conditional' ? 'conditional' : 'notyet');
+    valEl.textContent = s.status;
+    sectionBreakdown.appendChild(nameEl);
+    sectionBreakdown.appendChild(valEl);
+  });
+
+  patternsBreakdown.innerHTML = '';
+  if (lastResult.patternsIdentified.length === 0) {
+    const nameEl = document.createElement('div');
+    nameEl.className = 'name';
+    nameEl.textContent = 'No patterns selected';
+    patternsBreakdown.appendChild(nameEl);
+  } else {
+    lastResult.patternsIdentified.forEach(p => {
+      const nameEl = document.createElement('div');
+      nameEl.className = 'name';
+      nameEl.textContent = p;
+      patternsBreakdown.appendChild(nameEl);
+    });
+  }
+
+  document.getElementById('gateWrap').classList.remove('show');
+  results.classList.add('show');
+  results.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// Called by MailerLite's webform script on successful subscribe.
+function ml_webform_success_43828466() {
+  var $ = window.ml_jQuery || window.jQuery;
+  if ($) {
+    $('.ml-subscribe-form-43828466 .row-success').show();
+    $('.ml-subscribe-form-43828466 .row-form').hide();
+  }
+  unlocked = true;
+  showResults();
+}
+
+function rgbFromVar(varRef) {
+  const rgbStr = getComputedStyleColor(varRef);
+  const m = rgbStr.match(/\d+/g);
+  return m ? m.slice(0,3).map(Number) : [0,0,0];
+}
+
+function downloadResultsPDF() {
+  if (!lastResult || !window.jspdf) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 48;
+  let y = 0;
+
+  const charcoal = [35, 35, 35];
+  const orange = [224, 69, 27];
+  const ink = [28, 28, 28];
+  const muted = [107, 107, 107];
+  const decisionColor = rgbFromVar(lastResult.decisionColor);
+
+  function checkPageBreak(needed) {
+    const pageHeight = doc.internal.pageSize.getHeight();
+    if (y + needed > pageHeight - 60) {
+      doc.addPage();
+      y = 48;
+    }
+  }
+
+  doc.setFillColor(...charcoal);
+  doc.rect(0, 0, pageWidth, 96, 'F');
+  doc.setFillColor(...orange);
+  doc.rect(pageWidth - 6, 0, 6, 96, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(...orange);
+  doc.text('PROJECT RESCUE', margin, 38);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(200, 200, 200);
+  doc.text('TECHNOLOGY SOLUTIONS', margin + 128, 38);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(246, 245, 242);
+  doc.text('AI Business Feasibility — Go/No-Go Decision', margin, 68);
+
+  y = 96 + 34;
+
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(...muted);
+  doc.text(`Assessment date: ${dateStr}`, margin, y);
+  y += 28;
+
+  doc.setFillColor(...decisionColor);
+  doc.rect(margin, y, pageWidth - margin * 2, 60, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(255, 255, 255);
+  doc.text(lastResult.decision, margin + 16, y + 26);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  const passCount = lastResult.sectionResults.filter(s => s.status === 'Pass').length;
+  doc.text(`${passCount} of 3 sections pass`, margin + 16, y + 46);
+  y += 60 + 24;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(...ink);
+  const wrapped = doc.splitTextToSize(lastResult.decisionText, pageWidth - margin * 2);
+  doc.text(wrapped, margin, y);
+  y += wrapped.length * 14 + 24;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(...charcoal);
+  doc.text('Section Breakdown', margin, y);
+  y += 10;
+  doc.setDrawColor(216, 213, 205);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 22;
+
+  lastResult.sectionResults.forEach(s => {
+    checkPageBreak(40);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11.5);
+    doc.setTextColor(...ink);
+    doc.text(s.title, margin, y);
+    const statusRgb = s.status === 'Pass' ? [63,115,80] : s.status === 'Conditional' ? [201,138,31] : [178,58,46];
+    doc.setTextColor(...statusRgb);
+    doc.text(s.status, pageWidth - margin - 70, y);
+    y += 16;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(...muted);
+    doc.text(`Checklist ${s.clDone}/${s.clTotal}  •  Red Flags ${s.rfDone}/${s.rfTotal}`, margin, y);
+    y += 22;
+  });
+
+  y += 8;
+  checkPageBreak(40);
+  doc.setDrawColor(216, 213, 205);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 24;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(...charcoal);
+  doc.text('AI Patterns Identified', margin, y);
+  y += 20;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(...ink);
+  if (lastResult.patternsIdentified.length === 0) {
+    doc.text('No patterns selected', margin, y);
+    y += 18;
+  } else {
+    lastResult.patternsIdentified.forEach(p => {
+      checkPageBreak(18);
+      doc.text(`\u2022 ${p}`, margin, y);
+      y += 16;
+    });
+  }
+
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    const pageHeight = doc.internal.pageSize.getHeight();
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...muted);
+    doc.text('Generated by the Project Rescue AI Business Feasibility Assessment', margin, pageHeight - 32);
+  }
+
+  doc.save('ai-feasibility-go-no-go-decision.pdf');
+}
+
+function resetTool() {
+  Object.keys(patternChecked).forEach(k => delete patternChecked[k]);
+  Object.keys(checklistChecked).forEach(k => delete checklistChecked[k]);
+  Object.keys(redflagChecked).forEach(k => delete redflagChecked[k]);
+  document.querySelectorAll('input[type="checkbox"]').forEach(b => b.checked = false);
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('gateWrap').classList.remove('show');
+  unlocked = false;
+  lastResult = null;
+  update();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+update();
+</script>
+
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script src="https://groot.mailerlite.com/js/w/webforms.min.js?v83147fa8ce2d95cb73ece7f28b469519" type="text/javascript"></script>
+<script>
+  fetch("https://assets.mailerlite.com/jsonp/2424384/forms/193183089645586046/takel");
+</script>
+
+</body>
+</html>
